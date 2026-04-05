@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h2>📈 Stock Dashboard</h2>
+
+<label>Select Company:</label>
+<select id="companySelect">
+    <option value="INFY">INFY</option>
+    <option value="TCS">TCS</option>
+    <option value="RELIANCE">RELIANCE</option>
+</select>
+
+<button onclick="loadData()">Load Data</button>
+
+<h3 id="title"></h3>
+
+<canvas id="chart" width="800" height="400"></canvas>
+
+<script>
+let chart;
+
+function loadData() {
+    const symbol = document.getElementById("companySelect").value;
+
+    fetch(`http://127.0.0.1:8000/data/${symbol}`)
+    .then(res => res.json())
+    .then(res => {
+        const data = res.records;
+
+        const labels = data.map(d => d.Date);
+        const prices = data.map(d => d.Close);
+
+        document.getElementById("title").innerText = symbol + " Last 30 Days";
+
+        if (chart) chart.destroy();
+
+        chart = new Chart(document.getElementById("chart"), {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: symbol + " Price",
+                    data: prices,
+                    borderWidth: 2
+                }]
+            }
+        });
+    });
+}
+
+// load default
+loadData();
+</script>
+
+</body>
+</html>
